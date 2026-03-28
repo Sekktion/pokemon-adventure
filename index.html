@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pokemon Adventure Online</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+</head>
+<body>
+    <div id="game-container">
+        <!-- Login/Profile Screen -->
+        <div id="login-screen" class="screen active">
+            <div class="title-content">
+                <h1 class="game-title">Pokemon<br>Adventure</h1>
+                <p class="subtitle">Online</p>
+                <div id="profile-section" class="login-box">
+                    <p style="font-size:10px;margin-bottom:12px;color:#cde">Selecione ou crie um perfil:</p>
+                    <div id="profile-list"></div>
+                    <div class="login-row">
+                        <input type="text" id="new-profile-input" maxlength="16" placeholder="Novo perfil...">
+                        <button id="btn-create-profile" class="menu-btn small-btn">Criar</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Title Screen -->
+        <div id="title-screen" class="screen">
+            <div class="title-content">
+                <h1 class="game-title">Pokemon<br>Adventure</h1>
+                <p class="subtitle" id="welcome-text">Bem-vindo!</p>
+                <div class="title-buttons">
+                    <button id="btn-continue" class="menu-btn hidden">Continuar</button>
+                    <button id="btn-new-game" class="menu-btn">Nova Aventura</button>
+                    <button id="btn-multiplayer" class="menu-btn">Multijogador</button>
+                    <button id="btn-logout" class="menu-btn small-btn" style="margin-top:15px;font-size:9px;background:#555">Trocar Perfil</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Name Input -->
+        <div id="name-screen" class="screen">
+            <div class="dialog-box center-dialog">
+                <p>Bem-vindo ao mundo dos Pokemon!</p>
+                <p>Qual é o seu nome, treinador?</p>
+                <input type="text" id="player-name-input" maxlength="12" placeholder="Seu nome...">
+                <button id="btn-confirm-name" class="menu-btn">Confirmar</button>
+            </div>
+        </div>
+
+        <!-- Starter Selection -->
+        <div id="starter-screen" class="screen">
+            <div class="dialog-box center-dialog">
+                <p id="professor-text">Professor Cedro: Escolha seu primeiro Pokemon!</p>
+                <div id="starter-options" class="starter-container"></div>
+            </div>
+        </div>
+
+        <!-- Multiplayer Lobby -->
+        <div id="lobby-screen" class="screen">
+            <div class="lobby-container">
+                <h2 class="lobby-title">Multijogador</h2>
+                <div class="lobby-options">
+                    <div class="lobby-panel">
+                        <h3>Criar Sala</h3>
+                        <p class="lobby-hint">Crie uma sala e compartilhe o código</p>
+                        <button id="btn-create-room" class="menu-btn">Criar Sala</button>
+                        <div id="room-code-display" class="room-code hidden">
+                            <p class="lobby-hint">Código da sala:</p>
+                            <span id="room-code-text" class="code-text"></span>
+                            <p id="lobby-status" class="lobby-hint" style="color:#ffd700;margin-top:8px">Aguardando jogador...</p>
+                        </div>
+                    </div>
+                    <div class="lobby-panel">
+                        <h3>Entrar em Sala</h3>
+                        <p class="lobby-hint">Digite o código da sala</p>
+                        <input type="text" id="join-code-input" maxlength="5" placeholder="CÓDIGO" class="code-input">
+                        <button id="btn-join-room" class="menu-btn">Entrar</button>
+                        <p id="join-status" class="lobby-hint hidden" style="color:#f44"></p>
+                    </div>
+                </div>
+                <p class="lobby-hint" style="color:#ffa;margin-top:12px">Voce precisa ter um save para batalhar online!</p>
+                <button id="btn-back-lobby" class="menu-btn" style="margin-top:10px;font-size:9px;background:#555">Voltar</button>
+            </div>
+        </div>
+
+        <!-- PvP Pre-Battle Lobby -->
+        <div id="pvp-lobby-screen" class="screen">
+            <div class="lobby-container">
+                <h2 class="lobby-title">Sala de Batalha</h2>
+                <div class="pvp-lobby-info">
+                    <div class="pvp-player-card">
+                        <span id="pvp-my-name" class="pvp-name">Voce</span>
+                        <span id="pvp-my-badges" class="pvp-badges"></span>
+                    </div>
+                    <span class="vs-text">VS</span>
+                    <div class="pvp-player-card">
+                        <span id="pvp-opp-name" class="pvp-name">Oponente</span>
+                        <span id="pvp-opp-badges" class="pvp-badges"></span>
+                    </div>
+                </div>
+                <button id="btn-start-pvp" class="menu-btn pvp-start-btn">Iniciar Batalha!</button>
+                <button id="btn-leave-pvp" class="menu-btn" style="margin-top:10px;font-size:9px;background:#555">Sair</button>
+            </div>
+        </div>
+
+        <!-- Map Screen -->
+        <div id="map-screen" class="screen">
+            <div id="map-header">
+                <span id="location-name">Rota 1</span>
+                <div id="header-buttons">
+                    <button id="btn-save" class="icon-btn" title="Salvar">&#128190;</button>
+                    <button id="btn-team" class="icon-btn" title="Equipe">&#9733;</button>
+                    <button id="btn-bag" class="icon-btn" title="Mochila">&#9776;</button>
+                </div>
+            </div>
+            <div id="map-area">
+                <canvas id="map-canvas" width="800" height="480"></canvas>
+            </div>
+            <div id="map-controls">
+                <div class="dpad">
+                    <button class="dpad-btn up" data-dir="up">&#9650;</button>
+                    <button class="dpad-btn left" data-dir="left">&#9664;</button>
+                    <button class="dpad-btn right" data-dir="right">&#9654;</button>
+                    <button class="dpad-btn down" data-dir="down">&#9660;</button>
+                </div>
+                <div class="action-buttons">
+                    <button id="btn-action" class="action-btn">A</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Battle Screen -->
+        <div id="battle-screen" class="screen">
+            <div id="battle-scene">
+                <div id="enemy-info" class="pokemon-info">
+                    <span id="enemy-name">???</span>
+                    <span id="enemy-level">Nv. ?</span>
+                    <span id="enemy-type-badge" class="type-badge-small"></span>
+                    <div class="hp-bar-container"><div id="enemy-hp-bar" class="hp-bar"></div></div>
+                    <span id="enemy-hp-text">???</span>
+                </div>
+                <div id="enemy-sprite" class="pokemon-sprite"></div>
+                <div id="player-sprite" class="pokemon-sprite"></div>
+                <div id="player-info" class="pokemon-info player-side">
+                    <span id="player-pokemon-name">???</span>
+                    <span id="player-pokemon-level">Nv. ?</span>
+                    <span id="player-type-badge" class="type-badge-small"></span>
+                    <div class="hp-bar-container"><div id="player-hp-bar" class="hp-bar"></div></div>
+                    <span id="player-hp-text">???</span>
+                </div>
+            </div>
+            <div id="battle-ui">
+                <div id="battle-text" class="battle-text-box">
+                    <p id="battle-message"></p>
+                </div>
+                <div id="battle-menu" class="battle-menu">
+                    <button class="battle-btn" data-action="fight">Lutar</button>
+                    <button class="battle-btn" data-action="bag">Mochila</button>
+                    <button class="battle-btn" data-action="pokemon">Pokemon</button>
+                    <button class="battle-btn" data-action="run">Fugir</button>
+                </div>
+                <div id="move-menu" class="battle-menu hidden"></div>
+                <div id="pokemon-menu" class="battle-menu hidden"></div>
+                <div id="bag-menu" class="battle-menu hidden"></div>
+            </div>
+        </div>
+
+        <!-- Overlays -->
+        <div id="team-overlay" class="overlay hidden">
+            <div class="overlay-content">
+                <h2>Sua Equipe</h2>
+                <p style="font-size:8px;color:#888;margin-bottom:10px;">Clique em dois Pokemon para trocar posição</p>
+                <div id="team-list"></div>
+                <button id="btn-close-team" class="menu-btn">Fechar</button>
+            </div>
+        </div>
+        <div id="bag-overlay" class="overlay hidden">
+            <div class="overlay-content">
+                <h2>Mochila</h2>
+                <div id="bag-list"></div>
+                <button id="btn-close-bag" class="menu-btn">Fechar</button>
+            </div>
+        </div>
+        <div id="shop-overlay" class="overlay hidden">
+            <div class="overlay-content">
+                <h2 id="shop-title">Loja</h2>
+                <p id="shop-money" style="font-size:10px;color:#666;margin-bottom:10px;"></p>
+                <div id="shop-list"></div>
+                <button id="btn-close-shop" class="menu-btn">Sair da Loja</button>
+            </div>
+        </div>
+        <div id="dialog-overlay" class="overlay hidden">
+            <div class="dialog-box center-dialog">
+                <p id="dialog-text"></p>
+                <button id="btn-dialog-ok" class="menu-btn">OK</button>
+            </div>
+        </div>
+        <div id="save-toast" class="save-toast hidden">Jogo salvo!</div>
+    </div>
+
+    <script src="data.js"></script>
+    <script src="saves.js"></script>
+    <script src="network.js"></script>
+    <script src="battle.js"></script>
+    <script src="world.js"></script>
+    <script src="game.js"></script>
+</body>
+</html>
